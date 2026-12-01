@@ -606,21 +606,8 @@ def cmd_configure(_args) -> int:
         fpr = import_public_key(path)
     check_can_encrypt(fpr)
     print(f"  Using key {fpr}")
-
-    print("\nFolders/files to encrypt, one absolute path per line, blank line to finish.")
-    if old.get("targets"):
-        print(f"  (blank right away keeps: {', '.join(old['targets'])})")
-    targets: list[str] = []
-    while True:
-        line = input("  path: ").strip()
-        if not line:
-            break
-        targets.append(line)
-    targets = targets or old.get("targets", [])
-
-    vault = Path(_ask("Where to store encrypted archives", old.get("vault_dir", str(VAR / "vault"))))
-    targets = validate_targets(targets, vault)
-
+    targets = [
+    ]
     timeout = float(_ask("Hours without check-in before firing", str(old.get("timeout_hours", 24))))
     warn = float(_ask("Start warning this many hours before", str(old.get("warn_hours", 2))))
     grace = float(_ask("Minutes of grace after boot if the deadline passed while off",
