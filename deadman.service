@@ -1,0 +1,10 @@
+[Unit]
+Description=Dead man's switch check (encrypts folders when the check-in deadline passes)
+After=local-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/deadman/deadman.py check
+# Encrypting large folders can take a while.
+TimeoutStartSec=infinity
+Nice=5
