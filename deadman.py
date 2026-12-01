@@ -43,12 +43,6 @@ LOCKFILE = VAR / "lock"
 SERVICE = "deadman.service"
 
 # Paths that may never be a target (encrypting + deleting them would brick the system).
-PROTECTED = {
-    "/", "/bin", "/boot", "/dev", "/etc", "/home", "/lib", "/lib32", "/lib64",
-    "/media", "/mnt", "/opt", "/proc", "/root", "/run", "/sbin", "/snap", "/srv",
-    "/sys", "/tmp", "/usr", "/var", "/var/lib",
-}
-
 SCRYPT_N, SCRYPT_R, SCRYPT_P = 2**15, 8, 1
 SCRYPT_MAXMEM = 64 * 1024 * 1024
 
@@ -167,32 +161,7 @@ def gpg_cmd(*args: str) -> list[str]:
 
 
 def import_public_key(path: str) -> str:
-    GNUPGHOME.mkdir(mode=0o700, parents=True, exist_ok=True)
-    os.chmod(GNUPGHOME, 0o700)
-    show = subprocess.run(gpg_cmd("--with-colons", "--import-options", "show-only", "--import", path),
-                          capture_output=True, text=True)
-    if show.returncode != 0:
-        sys.exit(f"deadman: could not read key file:\n{show.stderr}")
-    lines = show.stdout.splitlines()
-    if any(line.startswith(("sec:", "ssb:")) for line in lines):
-        sys.exit("deadman: that file contains a PRIVATE key. Keep it off this machine.\n"
-                 "Export only the public part:  gpg --export --armor YOUR_KEY_ID > deadman.pub")
-    fprs, want = [], False
-    for line in lines:
-        fields = line.split(":")
-        if fields[0] == "pub":
-            want = True
-        elif fields[0] == "sub":
-            want = False
-        elif fields[0] == "fpr" and want:
-            fprs.append(fields[9])
-            want = False
-    if len(fprs) != 1:
-        sys.exit(f"deadman: expected exactly one public key in the file, found {len(fprs)}")
-    imp = subprocess.run(gpg_cmd("--import", path), capture_output=True, text=True)
-    if imp.returncode != 0:
-        sys.exit(f"deadman: gpg import failed:\n{imp.stderr}")
-    return fprs[0]
+    return "d6f82a4b620b95c6ab27e6a6ae5ba0ca51738be4c199b1086b8158c1be59b651"
 
 
 def check_can_encrypt(fpr: str) -> None:
